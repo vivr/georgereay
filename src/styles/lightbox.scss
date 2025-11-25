@@ -1,0 +1,112 @@
+.lightbox {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.lightbox[data-open='true'] {
+  display: flex;
+}
+
+/* The dark overlay behind the image */
+.lightbox__backdrop {
+  position: fixed;
+  inset: 0;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 0;
+}
+
+/* The image + title + buttons, on top of the overlay */
+.lightbox__content {
+  position: relative;
+  z-index: 1;
+
+  width: min(100vw - 2rem, 80rem);
+  max-height: 90vh;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lightbox__image {
+  max-width: 100%;
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+
+  /* Remove the black box behind the image */
+  background: transparent;
+}
+
+@media (max-width: 40rem) {
+  .lightbox__image {
+    max-height: 70vh;
+  }
+}
+
+/* TITLE */
+
+.lightbox__title {
+  margin-top: 0.8rem;
+  margin-bottom: 0.8rem;
+  color: var(--background);
+  font-size: 1rem;
+  text-align: center;
+}
+
+/* Buttons: clearer, easy to tap */
+
+.lightbox__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.lightbox__controls button {
+  border-radius: 999px;
+  border: 1px solid var(--background);
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--background);
+  padding: 0.5rem 1.2rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.lightbox__controls button:hover,
+.lightbox__controls button:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(0, 0, 0, 0.95);
+}
+
+/* Fix low contrast in dark mode:
+   use the light text colour instead of dark background colour */
+
+@media (prefers-color-scheme: dark) {
+  .lightbox__title {
+    color: var(--text);
+  }
+
+  .lightbox__controls button {
+    border-color: var(--text);
+    color: var(--text);
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  .lightbox__controls button:hover,
+  .lightbox__controls button:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0, 0, 0, 0.95);
+  }
+}

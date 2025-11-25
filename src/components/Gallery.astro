@@ -1,0 +1,161 @@
+---
+const modules = import.meta.glob('../assets/gallery/*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+}) as Record<string, string>;
+
+// Build an array of { src, title } from the files in src/assets/gallery
+const images = Object.entries(modules)
+  .map(([path, src]) => {
+    const fileName = path.split('/').pop() || '';
+    const baseName = fileName.replace(/\.[^.]+$/, '');
+
+    // e.g. "birds-eye-view-of-newcastle-1"
+    //  -> "Birds Eye View Of Newcastle 1"
+    const title = baseName
+      .replace(/-/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+
+    return { src, title, sortKey: baseName.toLowerCase() };
+  })
+  // Alphabetical sort by filename
+  .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+  // Keep only what we need
+  .map(({ src, title }) => ({ src, title }));
+---
+
+<section aria-label="Paintings by George Reay">
+  <div class="gallery-grid">
+    {
+      images.map((image, index) => (
+        <figure class="gallery__item">
+          <button
+            type="button"
+            class="gallery__button"
+            data-index={index}
+            data-fullsrc={image.src}
+            data-title={image.title}
+            data-alt={image.title}
+          >
+            <img
+              loading="lazy"
+              class="gallery__image"
+              src={image.src}
+              alt={image.title}
+            />
+          </button>
+          <figcaption>{image.title}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" data-open="false" aria-hidden="true">
+    <div class="lightbox__backdrop" data-role="close"></div>
+
+    <figure
+      class="lightbox__content"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-title"
+    >
+      <img id="lightbox-image" class="lightbox__image" alt="" />
+      <figcaption
+        id="lightbox-title"
+        class="gallery-lightbox__title lightbox__title"
+      ></figcaption>
+
+      <div class="lightbox__controls">
+        <button type="button" data-role="prev" aria-label="Previous image">
+          Prev
+        </button>
+        <button type="button" data-role="next" aria-label="Next image">
+          Next
+        </button>
+        <button type="button" data-role="close" aria-label="Close">
+          Close
+        </button>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<script>
+// @ts-nocheck
+
+  const thumbs = Array.from(
+    document.querySelectorAll('.gallery__button'),
+  );
+  const lightbox = document.querySelector('.lightbox');
+  const img = document.getElementById('lightbox-image');
+  const title = document.getElementById('lightbox-title');
+
+  let currentIndex = 0;
+
+  function openAt(index) {
+    const btn = thumbs[index];
+    if (!btn || !lightbox || !img || !title) return;
+
+    currentIndex = index;
+
+    const fullsrc = btn.dataset.fullsrc || '';
+    const alt = btn.dataset.alt || '';
+    const t = btn.dataset.title || '';
+
+    img.src = fullsrc;
+    img.alt = alt;
+    title.textContent = t;
+
+    lightbox.dataset.open = 'true';
+    lightbox.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.dataset.open = 'false';
+    lightbox.setAttribute('aria-hidden', 'true');
+  }
+
+  thumbs.forEach((btn, index) => {
+    btn.addEventListener('click', () => openAt(index));
+  });
+
+  if (lightbox) {
+    lightbox.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+
+      const role = target.dataset.role;
+
+      if (role === 'close') {
+        closeLightbox();
+      } else if (role === 'prev') {
+        const nextIndex =
+          (currentIndex - 1 + thumbs.length) % thumbs.length;
+        openAt(nextIndex);
+      } else if (role === 'next') {
+        const nextIndex = (currentIndex + 1) % thumbs.length;
+        openAt(nextIndex);
+      }
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (lightbox.dataset.open !== 'true') return;
+
+      if (event.key === 'Escape') {
+        closeLightbox();
+      } else if (event.key === 'ArrowRight') {
+        const nextIndex = (currentIndex + 1) % thumbs.length;
+        openAt(nextIndex);
+      } else if (event.key === 'ArrowLeft') {
+        const nextIndex =
+          (currentIndex - 1 + thumbs.length) % thumbs.length;
+        openAt(nextIndex);
+      }
+    });
+  }
+</script>

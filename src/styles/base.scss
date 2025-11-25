@@ -1,0 +1,68 @@
+:root {
+  --text: #2c1e02;
+  --background: #cdc6c8;
+  --secondary: #d8d5d6;
+  --accent: #f5b2b2;
+  --spacer: 0.6rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #fdefd3;
+    --background: #393234;
+    --secondary: #2a2728;
+    --accent: #9c1111;
+  }
+}
+
+html {
+  box-sizing: border-box;
+  font-size: 100%;
+  color-scheme: light dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 400;
+  color: var(--text);
+  background-color: var(--background);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.2em;
+  transition: color 0.25s ease-in-out;
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--accent);
+}
+
+@media (prefers-color-scheme: light) {
+  a:hover,
+  a:focus-visible {
+    color: #9c1111;
+  }
+}
